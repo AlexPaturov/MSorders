@@ -11,10 +11,10 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
       - Databases__ActiveDatabase=Postgres
-      - Databases__Postgres__ConnectionString=Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - Databases__Postgres__ConnectionString=Host=orders-postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - Auth__Jwt__SigningKey=${JWT_SIGNING_KEY}
     depends_on:
-      postgres:
+      orders-postgres:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
@@ -23,7 +23,7 @@ services:
       retries: 5
       start_period: 15s
 
-  postgres:
+  orders-postgres:
     image: postgres:16
     container_name: orders-postgres-container
     restart: always

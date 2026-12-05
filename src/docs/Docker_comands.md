@@ -2,7 +2,7 @@
 
 Сервисы проекта:
 
-- `postgres` — база данных, контейнер `orders-postgres-container`.
+- `orders-postgres` — база данных, контейнер `orders-postgres-container`.
 - `orders-container` — приложение, контейнер `orders-container`.
 
 Все команды выполняются из каталога `src/`.
@@ -10,7 +10,7 @@
 ## 1. Остановить только базу
 
 ```bash
-docker compose -f src/compose.yaml down postgres
+docker compose -f src/compose.yaml down orders-postgres
 ```
 
 Останавливает контейнер базы. Если приложение запущено, сначала останови приложение, затем базу.
@@ -18,7 +18,7 @@ docker compose -f src/compose.yaml down postgres
 ## 2. Запустить только базу
 
 ```bash
-docker compose -f src/compose.yaml up -d postgres
+docker compose -f src/compose.yaml up -d orders-postgres
 ```
 
 Запускает ранее остановленный контейнер базы. Приложение остаётся в текущем состоянии.
