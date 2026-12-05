@@ -2,12 +2,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Orders.Repositories.Implementations;
 
-public class OrdersVault: IVault
+public class OrdersRepository : IOrdersRepository
 {
     private readonly OrdersDbContext _dbContext;
-    private readonly ILogger<OrdersVault> _logger;
+    private readonly ILogger<OrdersRepository> _logger;
 
-    public OrdersVault(OrdersDbContext  dbContext, ILogger<OrdersVault> logger)
+    public OrdersRepository(OrdersDbContext  dbContext, ILogger<OrdersRepository> logger)
     {
         _dbContext = dbContext;
         _logger = logger;

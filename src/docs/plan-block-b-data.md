@@ -90,8 +90,8 @@ GET /orders?page=1&pageSize=20&status=Processing
 
 3. Сделать список страничным.
    - [ ] 3.1. Добавить тип `PagedResult<T>` с полями `Items`, `Page`, `PageSize`, `TotalCount`.
-   - [ ] 3.2. Изменить `IVault.GetAllAsync` на owner-aware запрос с параметрами `page`, `pageSize`, `status` и возвратом `PagedResult<Order>`.
-   - [ ] 3.3. В `OrdersVault` посчитать `totalCount`, применить фильтр, стабильную сортировку, `Skip`/`Take` и вернуть результат.
+   - [ ] 3.2. Изменить `IOrdersRepository.GetAllAsync` на owner-aware запрос с параметрами `page`, `pageSize`, `status` и возвратом `PagedResult<Order>`.
+   - [ ] 3.3. В `OrdersRepository` посчитать `totalCount`, применить фильтр, стабильную сортировку, `Skip`/`Take` и вернуть результат.
    - [ ] 3.4. Добавить составной индекс `(OwnerId, Created, Id)` миграцией; оставить `IX_OwnerId`, если он используется другими запросами.
    - [ ] 3.5. Добавить `GET /orders` в `OrdersController` с валидацией `page` и `pageSize`; ответ — `200` с `PagedResult<OrderDto>`.
    - [ ] 3.6. Обновить Swagger-описание и XML-комментарии для нового контракта.

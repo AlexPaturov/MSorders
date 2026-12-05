@@ -19,7 +19,7 @@ public class OrdersControllerTests
     {
         var first = NewOrder("First", "new");
         var second = NewOrder("Second", "paid");
-        var vault = new FakeVault
+        var vault = new FakeOrdersRepository
         {
             AllOrders = new ReadOnlyDictionary<Guid, Order>(new Dictionary<Guid, Order>
             {
@@ -43,7 +43,7 @@ public class OrdersControllerTests
     public async Task GetById_WhenOrderExists_ReturnsOk_WithMappedOrder()
     {
         var order = NewOrder("Existing", "new");
-        var vault = new FakeVault { OrderById = order };
+        var vault = new FakeOrdersRepository { OrderById = order };
         var controller = CreateController(vault);
 
         var result = await controller.GetById(order.Id, CancellationToken.None);
@@ -60,7 +60,7 @@ public class OrdersControllerTests
     [Fact]
     public async Task GetById_WhenOrderMissing_Returns404_WithProblemDetails()
     {
-        var vault = new FakeVault { OrderById = null };
+        var vault = new FakeOrdersRepository { OrderById = null };
         var controller = CreateController(vault);
 
         var result = await controller.GetById(Guid.NewGuid(), CancellationToken.None);
@@ -75,7 +75,7 @@ public class OrdersControllerTests
     [Fact]
     public async Task UpdateBatch_WhenListIsEmpty_Returns400_WithProblemDetails()
     {
-        var controller = CreateController(new FakeVault());
+        var controller = CreateController(new FakeOrdersRepository());
 
         var result = await controller.UpdateBatch(new List<BatchUpdateOrderDto>(), CancellationToken.None);
 
@@ -88,7 +88,7 @@ public class OrdersControllerTests
     [Fact]
     public async Task UpdateBatch_WhenListIsNull_Returns400_WithProblemDetails()
     {
-        var controller = CreateController(new FakeVault());
+        var controller = CreateController(new FakeOrdersRepository());
 
         var result = await controller.UpdateBatch(null!, CancellationToken.None);
 
@@ -101,7 +101,7 @@ public class OrdersControllerTests
     [Fact]
     public async Task UpdateBatch_WhenOrderMissing_Returns404_WithProblemDetails()
     {
-        var vault = new FakeVault { UpdatedOrders = null };
+        var vault = new FakeOrdersRepository { UpdatedOrders = null };
         var controller = CreateController(vault);
 
         var result = await controller.UpdateBatch(
@@ -122,7 +122,7 @@ public class OrdersControllerTests
     public async Task UpdateBatch_WhenOrdersExist_ReturnsOk_WithMappedOrders()
     {
         var id = Guid.NewGuid();
-        var vault = new FakeVault
+        var vault = new FakeOrdersRepository
         {
             UpdatedOrders = new[]
             {
@@ -154,7 +154,7 @@ public class OrdersControllerTests
     [Fact]
     public async Task Delete_WhenOrderExists_ReturnsNoContent()
     {
-        var vault = new FakeVault { DeleteResult = true };
+        var vault = new FakeOrdersRepository { DeleteResult = true };
         var controller = CreateController(vault);
 
         var result = await controller.Delete(Guid.NewGuid(), CancellationToken.None);
@@ -166,7 +166,7 @@ public class OrdersControllerTests
     [Fact]
     public async Task Delete_WhenOrderMissing_Returns404_WithProblemDetails()
     {
-        var vault = new FakeVault { DeleteResult = false };
+        var vault = new FakeOrdersRepository { DeleteResult = false };
         var controller = CreateController(vault);
 
         var result = await controller.Delete(Guid.NewGuid(), CancellationToken.None);
@@ -181,7 +181,7 @@ public class OrdersControllerTests
     [Fact]
     public async Task Create_ReturnsCreated_WithLocationAndServerFields()
     {
-        var vault = new FakeVault();
+        var vault = new FakeOrdersRepository();
         var controller = CreateController(vault);
 
         var result = await controller.Create(
@@ -203,7 +203,7 @@ public class OrdersControllerTests
         Assert.Equal(TestUserId, vault.LastInserted.OwnerId);
     }
 
-    private static OrdersController CreateController(FakeVault vault)
+    private static OrdersController CreateController(FakeOrdersRepository vault)
     {
         return new OrdersController(vault)
         {
@@ -235,7 +235,7 @@ public class OrdersControllerTests
         };
     }
 
-    private sealed class FakeVault : IVault
+    private sealed class FakeOrdersRepository : IOrdersRepository
     {
         public ReadOnlyDictionary<Guid, Order> AllOrders { get; init; } =
             new(new Dictionary<Guid, Order>());

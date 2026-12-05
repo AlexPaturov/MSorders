@@ -6,16 +6,16 @@ using Orders.Repositories.Interfaces;
 
 namespace Orders.Tests.Api;
 
-public class ThrowingVaultFactory : OrdersApiFactory
+public class ThrowingRepositoryFactory : OrdersApiFactory
 {
     protected override void ConfigureTestServices(IServiceCollection services)
     {
-        services.RemoveAll<IVault>();
-        services.AddScoped<IVault, ThrowingVault>();
+        services.RemoveAll<IOrdersRepository>();
+        services.AddScoped<IOrdersRepository, ThrowingOrdersRepository>();
     }
 }
 
-internal sealed class ThrowingVault : IVault
+internal sealed class ThrowingOrdersRepository : IOrdersRepository
 {
     public Task<ReadOnlyDictionary<Guid, Order>> GetAllAsync(Guid ownerId, CancellationToken cancellationToken = default) => throw new InvalidOperationException("boom");
 

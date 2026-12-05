@@ -1,6 +1,6 @@
 namespace Orders.Repositories.Interfaces;
 
-public interface IVault
+public interface IOrdersRepository
 {
     public Task<ReadOnlyDictionary<Guid, Order>> GetAllAsync(Guid ownerId,CancellationToken cancellationToken = default);
     

@@ -147,9 +147,8 @@ builder.Services.AddSwaggerGen(options =>
     options.IncludeXmlComments(xmlPath);
 });
 builder.Services.AddDatabase(builder.Configuration);
-builder.Services.AddScoped<IVault, OrdersVault>();
-builder.Services.AddHealthChecks()
-    .AddDbContextCheck<OrdersDbContext>();
+builder.Services.AddScoped<IOrdersRepository, OrdersRepository>();
+builder.Services.AddHealthChecks().AddDbContextCheck<OrdersDbContext>();
 
 var app = builder.Build();
 app.UseExceptionHandler();

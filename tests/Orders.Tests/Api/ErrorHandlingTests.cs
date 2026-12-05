@@ -4,17 +4,17 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Orders.Tests.Api;
 
-public class ErrorHandlingTests : IClassFixture<ThrowingVaultFactory>
+public class ErrorHandlingTests : IClassFixture<ThrowingRepositoryFactory>
 {
     private readonly HttpClient _client;
 
-    public ErrorHandlingTests(ThrowingVaultFactory factory)
+    public ErrorHandlingTests(ThrowingRepositoryFactory factory)
     {
         _client = factory.CreateAuthenticatedClient();
     }
 
     [Fact]
-    public async Task Get_WhenVaultThrows_Returns500_ProblemDetails_WithoutStackTrace()
+    public async Task Get_WhenRepositoryThrows_Returns500_ProblemDetails_WithoutStackTrace()
     {
         var response = await _client.GetAsync("/orders/all");
         var raw = await response.Content.ReadAsStringAsync();

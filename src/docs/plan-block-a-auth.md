@@ -12,12 +12,12 @@
 2. `appsettings.json` содержит вложенный контракт `Auth:Scheme` + `Auth:Jwt`; `Auth:Jwt:SigningKey` в репозитории `null`, локально приходит из user-secrets, в compose — из `Auth__Jwt__SigningKey`; тестовая фабрика задаёт отдельный тестовый ключ.
 3. В `src/Orders.csproj` добавлен пакет `Microsoft.AspNetCore.Authentication.JwtBearer`.
 4. `Order` содержит `Id`, `Name`, `Status`, `Created` и `OwnerId` (`Guid`) с `[Index(nameof(OwnerId))]`; созданы и применены миграции `AddOrderOwnerId`, `AddOrderOwnerIdIndex` и `DropOwnerIdDefaultAndAddCheck`.
-5. `IVault` принимает владельца во всех операциях: `GetAllAsync`, `GetByIdAsync`, `UpdateBatchAsync`, `DeleteAsync`, `InsertAsync`. `OrdersVault` фильтрует по `OwnerId` при чтении, удалении и batch-обновлении и проставляет владельца при вставке.
+5. `IOrdersRepository` принимает владельца во всех операциях: `GetAllAsync`, `GetByIdAsync`, `UpdateBatchAsync`, `DeleteAsync`, `InsertAsync`. `OrdersRepository` фильтрует по `OwnerId` при чтении, удалении и batch-обновлении и проставляет владельца при вставке.
 6. `OrdersController` во всех действиях получает `sub` через `User.GetUserId()` в локальную переменную `currentUserId` и передаёт её в хранилище.
 7. Пакетное обновление остаётся «всё или ничего»: если хотя бы один id отсутствует в наборе текущего пользователя, возвращается общий `404` без перечисления id.
 8. Swagger подключён в `Development`: добавлены `AddEndpointsApiExplorer()`, Bearer-схема и глобальное требование этой схемы. Кнопка Authorize и передача токена проверены вручную.
 9. Тесты: `OrdersApiFactory` поднимает приложение в памяти и отдельный контейнер `postgres:16-alpine` через Testcontainers, задаёт тестовый JWT-ключ. `TestJwt.CreateToken` параметризует `userId`, ключ, `iss`, `aud`, `scope` и интервалы жизни. Покрыты `401` без токена, просроченный токен, токен с чужим ключом, изоляция пользователей, чужой id на `GetById`/`Delete`, batch с чужим id и `403` без `scope=orders.write`. Последний прогон: `27/27`.
-10. Тип `OwnerId` — `Guid`; он совпадает с `ClaimsPrincipalExtensions.GetUserId` и всеми параметрами владельца в `IVault`.
+10. Тип `OwnerId` — `Guid`; он совпадает с `ClaimsPrincipalExtensions.GetUserId` и всеми параметрами владельца в `IOrdersRepository`.
 11. В `Development` доступен `POST /dev/token` — минимальный эндпоинт, который выпускает JWT с `sub`, `name`, `scope=orders.write` и `jti`, подписанный теми же `iss`/`aud`/ключом, что использует валидация. В `Production` маршрут не регистрируется. Доменные операции остаются в контроллерах; минимальный стиль используется для инфраструктурных/dev-эндпоинтов, как и `/health`.
 12. Локальная БД очищена: 3 старых заказа получили dev-id `11111111-1111-1111-1111-111111111111`; миграция `DropOwnerIdDefaultAndAddCheck` применена, `DEFAULT` снят, создан `CK_Orders_OwnerId_NotEmpty`. Проверено в psql.
 

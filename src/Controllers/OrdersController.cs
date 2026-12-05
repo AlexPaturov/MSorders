@@ -12,9 +12,9 @@ namespace Orders.Controllers;
 [Authorize(Policy = "orders.write")]
 public class OrdersController : ControllerBase
 {
-    private readonly IVault _orders;
+    private readonly IOrdersRepository _orders;
     
-    public OrdersController(IVault orders)
+    public OrdersController(IOrdersRepository orders)
     {
         _orders = orders;
     }
