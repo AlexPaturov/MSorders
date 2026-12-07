@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Orders.Infrastructure.Configuration;
+namespace Orders.Infrastructure.Configuration.Database;
 
 public class DatabaseConnectionSettings
 {

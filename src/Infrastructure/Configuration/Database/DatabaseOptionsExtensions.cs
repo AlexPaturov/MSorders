@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-namespace Orders.Infrastructure.Configuration;
+namespace Orders.Infrastructure.Configuration.Database;
 
 public static class DatabaseOptionsExtensions
 {
