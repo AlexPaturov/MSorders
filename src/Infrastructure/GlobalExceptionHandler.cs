@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Orders.Infrastructure.Customers.Exceptions;
 
 namespace Orders.Infrastructure;
 
@@ -11,20 +12,29 @@ public class GlobalExceptionHandler : IExceptionHandler
     {
         _logger = logger;
     }
-    
+
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        _logger.LogError(exception, "Unhandled exception for {Path}", httpContext.Request.Path);
+        var (status, detail, logLevel) = exception switch
+        {
+            CustomerNotFoundException => (StatusCodes.Status404NotFound, "Customer not found.", LogLevel.Warning),
+            CustomersUnavailableException => (StatusCodes.Status503ServiceUnavailable, "Customer service is unavailable.", LogLevel.Warning),
+            CustomersResponseException => (StatusCodes.Status502BadGateway, "Customer service returned an invalid response.", LogLevel.Warning),
+            _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.", LogLevel.Error)
+        };
+
+        _logger.Log(logLevel, exception, "Unhandled exception for {Path}", httpContext.Request.Path);
 
         var problem = new ProblemDetails
         {
-            Status = StatusCodes.Status500InternalServerError,
-            Title = "An unexpected error occurred.",
-            Type = "https://tools.ietf.org/html/rfc9110#section-15.6.1"
+            Status = status,
+            Title = detail,
+            Detail = detail
         };
 
-        httpContext.Response.StatusCode = problem.Status.Value;
+        httpContext.Response.StatusCode = status;
         await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
         return true;
+
     }
 }

@@ -1,12 +1,17 @@
+using System.Globalization;
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
+using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Orders.Infrastructure.Configuration;
+using Orders.Infrastructure.Configuration.Http;
+using Orders.Infrastructure.Customers;
 using Orders.Infrastructure.Logging;
 using Serilog;
 
@@ -37,6 +42,20 @@ builder.Host.UseSerilog((context, services, configuration) =>
             shared: true);
     }
 });
+
+builder.Services
+    .AddOptions<ServiceOptions>("Customers")
+    .BindConfiguration("Services:Customers")
+    .Validate(
+        x => !string.IsNullOrWhiteSpace(x.BaseUrl)
+             && Uri.TryCreate(x.BaseUrl, UriKind.Absolute, out var uri)
+             && (uri.Scheme == Uri.UriSchemeHttp ||
+                 uri.Scheme == Uri.UriSchemeHttps),
+        "Services:Customers:BaseUrl must be a valid absolute HTTP/HTTPS URL.")
+    .Validate(
+        x => x.TimeoutSeconds > 0,
+        "Services:Customers:TimeoutSeconds must be greater than zero.")
+    .ValidateOnStart();
 
 #region auth
 
@@ -75,7 +94,7 @@ builder.Services.AddAuthentication(authScheme)
             NameClaimType = "name",
             RoleClaimType = "role"
         };
-        
+
         options.Events = new JwtBearerEvents
         {
             OnTokenValidated = context =>
@@ -90,7 +109,7 @@ builder.Services.AddAuthentication(authScheme)
                 return Task.CompletedTask;
             }
         };
-        
+
     });
 
 #endregion
@@ -98,7 +117,7 @@ builder.Services.AddAuthentication(authScheme)
 builder.Services.AddAuthorization(options =>
 {
     // Здесь мы добавляем политики
-    options.AddPolicy("orders.write", policy => 
+    options.AddPolicy("orders.write", policy =>
         policy.RequireClaim("scope", "orders.write"));
 });
 
@@ -134,7 +153,7 @@ builder.Services.AddSwaggerGen(options =>
             Array.Empty<string>() // Список скоупов (если нужны)
         }
     });
-    
+
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "Orders API",
@@ -149,6 +168,18 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddDatabase(builder.Configuration);
 builder.Services.AddScoped<IOrdersRepository, OrdersRepository>();
 builder.Services.AddHealthChecks().AddDbContextCheck<OrdersDbContext>();
+builder.Services.AddHttpClient<ICustomersClient, CustomersClient>((serviceProvider, client) =>
+{
+    var options = serviceProvider
+        .GetRequiredService<IOptionsMonitor<ServiceOptions>>()
+        .Get("Customers");
+
+    client.BaseAddress = new Uri(options.BaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+
+    client.DefaultRequestHeaders.Accept.Add(
+        new MediaTypeWithQualityHeaderValue("application/json"));
+});
 
 var app = builder.Build();
 app.UseExceptionHandler();
@@ -209,6 +240,7 @@ if (app.Environment.IsDevelopment())
             });
         })
         .AllowAnonymous();
+
     app.MapPost("/dev/seed", async (OrdersDbContext db, int count, Guid? ownerId, CancellationToken cancellationToken) =>
         {
             if (count is < 1 or > 1000)

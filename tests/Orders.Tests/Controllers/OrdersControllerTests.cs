@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Orders.Controllers;
+using Orders.DTOs.Customers;
 using Orders.DTOs.Orders;
+using Orders.Infrastructure.Customers;
 using Orders.Models;
 using Orders.Repositories.Interfaces;
 
@@ -205,7 +207,7 @@ public class OrdersControllerTests
 
     private static OrdersController CreateController(FakeOrdersRepository vault)
     {
-        return new OrdersController(vault)
+        return new OrdersController(vault, new FakeCustomersClient())
         {
             ControllerContext = new ControllerContext
             {
@@ -233,6 +235,14 @@ public class OrdersControllerTests
             Status = status,
             Created = DateTime.UtcNow
         };
+    }
+
+    private sealed class FakeCustomersClient : ICustomersClient
+    {
+        public Task<CustomerDto> GetAsync(Guid id, CancellationToken ct)
+        {
+            throw new NotImplementedException();
+        }
     }
 
     private sealed class FakeOrdersRepository : IOrdersRepository
