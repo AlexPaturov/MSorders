@@ -10,6 +10,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Orders.Infrastructure.Configuration;
+using Orders.Infrastructure.Configuration.Database;
 using Orders.Infrastructure.Configuration.Http;
 using Orders.Infrastructure.Customers;
 using Orders.Infrastructure.Logging;
