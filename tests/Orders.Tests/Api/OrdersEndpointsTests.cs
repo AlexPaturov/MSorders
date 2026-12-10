@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
+using Orders.DTOs.Customers;
 using Orders.DTOs.Orders;
 
 namespace Orders.Tests.Api;
@@ -154,6 +155,44 @@ public class OrdersEndpointsTests : IClassFixture<OrdersApiFactory>
         var response = await _client.GetAsync($"/orders/by-id/{Guid.NewGuid()}");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetCustomerById_ReturnsCustomer_AndUsesOrderOwnerId()
+    {
+        var created = await CreateOrderAsync("Owned", "new");
+        _factory.CustomersClient.Reset();
+        _factory.CustomersClient.Handler = (id, _) => Task.FromResult(new CustomerDto
+        {
+            Id = id,
+            Name = "Alice",
+            Email = "alice@example.test",
+            Created = DateTime.UtcNow
+        });
+
+        var response = await _client.GetAsync($"/orders/by-id/{created.Id}/customer");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var dto = await response.Content.ReadFromJsonAsync<CustomerDto>();
+        Assert.NotNull(dto);
+        Assert.Equal(TestJwt.UserId, dto.Id);
+        Assert.Equal("Alice", dto.Name);
+        Assert.Equal(TestJwt.UserId, _factory.CustomersClient.LastRequestedCustomerId);
+        Assert.Equal(1, _factory.CustomersClient.CallCount);
+    }
+
+    [Fact]
+    public async Task GetCustomerById_WhenOrderMissing_Returns404_AndDoesNotCallCustomers()
+    {
+        _factory.CustomersClient.Reset();
+        var missingId = Guid.NewGuid();
+
+        var response = await _client.GetAsync($"/orders/by-id/{missingId}/customer");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal("Order not found.", problem!.Detail);
+        Assert.Equal(0, _factory.CustomersClient.CallCount);
     }
 
     [Fact]
