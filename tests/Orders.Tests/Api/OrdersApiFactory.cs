@@ -1,10 +1,10 @@
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using Orders.Infrastructure;
+using Orders.Infrastructure.Customers;
 using Testcontainers.PostgreSql;
 
 namespace Orders.Tests.Api;
@@ -17,10 +17,16 @@ public class OrdersApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         .WithUsername("postgres")
         .WithPassword("postgres")
         .Build();
-    
+
+    public FakeCustomersClient CustomersClient { get; } = new();
+
     public async Task InitializeAsync() => await _postgres.StartAsync();
 
-    protected virtual void ConfigureTestServices(IServiceCollection services){}
+    protected virtual void ConfigureTestServices(IServiceCollection services)
+    {
+        services.RemoveAll<ICustomersClient>();
+        services.AddSingleton<ICustomersClient>(CustomersClient);
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -30,6 +36,8 @@ public class OrdersApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Auth:Jwt:SigningKey", TestJwt.SigningKey);
         builder.UseSetting("Auth:Jwt:Issuer", TestJwt.Issuer);
         builder.UseSetting("Auth:Jwt:Audience", TestJwt.Audience);
+        builder.UseSetting("Services:Customers:BaseUrl", "http://customers.test");
+        builder.UseSetting("Services:Customers:TimeoutSeconds", "2");
         builder.ConfigureServices(ConfigureTestServices);
     }
 

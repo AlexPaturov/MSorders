@@ -10,6 +10,7 @@ public class ThrowingRepositoryFactory : OrdersApiFactory
 {
     protected override void ConfigureTestServices(IServiceCollection services)
     {
+        base.ConfigureTestServices(services);
         services.RemoveAll<IOrdersRepository>();
         services.AddScoped<IOrdersRepository, ThrowingOrdersRepository>();
     }
