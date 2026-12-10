@@ -75,6 +75,12 @@ docker compose -f compose.yaml up -d
 ## Дополнительно
 
 - `start` запускает существующие остановленные контейнеры. Если контейнер удалён, используй `docker compose up -d <service>` или `docker compose up -d` для всего проекта.
+- Принудительно пересоздать контейнеры приложения и базы (том `orders-postgres-data` сохраняется):
+
+```bash
+docker compose -f compose.yaml up -d --force-recreate orders-container orders-postgres
+```
+
 - `docker compose -f compose.yaml down` останавливает и удаляет контейнеры и сеть проекта; том `orders-postgres-data` сохраняется.
 - `docker compose -f compose.yaml down -v` удаляет том `orders-postgres-data` вместе с данными.
 - Проверка состояния: `docker compose -f compose.yaml ps` или `docker compose -f compose.yaml ps -a`.
