@@ -211,6 +211,21 @@ public class OrdersEndpointsTests : IClassFixture<OrdersApiFactory>
     }
 
     [Fact]
+    public async Task GetCustomerById_WhenCustomersUnavailable_Returns503()
+    {
+        var created = await CreateOrderAsync("Owned", "new");
+        _factory.CustomersClient.Reset();
+        _factory.CustomersClient.Handler = (_, _) => throw new Orders.Infrastructure.Customers.Exceptions.CustomersUnavailableException("Customers unavailable.");
+
+        var response = await _client.GetAsync($"/orders/by-id/{created.Id}/customer");
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal("Customer service is unavailable.", problem!.Detail);
+        Assert.Equal(TestJwt.UserId, _factory.CustomersClient.LastRequestedCustomerId);
+    }
+
+    [Fact]
     public async Task UpdateBatch_Empty_Returns400_WithProblemDetails()
     {
         var response = await _client.PatchAsJsonAsync("/orders", Array.Empty<object>());
