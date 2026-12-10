@@ -1,3 +1,5 @@
+name: orders
+
 services:
   orders-container:
     image: orders-api

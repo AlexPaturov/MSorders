@@ -9,7 +9,7 @@
 
 ## Общая сеть для локальной проверки с Customers
 
-`Orders` и `Customers` — независимые compose-проекты (`-p orders`, `-p customers`). Для HTTP-вызова `Orders -> Customers` используется внешняя Docker-сеть `orders-customers-net` (только сеть, без общего compose/сборки/БД/volume).
+`Orders` и `Customers` — независимые compose-проекты (`name: orders`, `name: customers`). Для HTTP-вызова `Orders -> Customers` используется внешняя Docker-сеть `orders-customers-net` (только сеть, без общего compose/сборки/БД/volume).
 
 Создать сеть один раз:
 
@@ -27,7 +27,7 @@ CUSTOMERS_TIMEOUT=2
 ## 1. Остановить только базу
 
 ```bash
-docker compose -f compose.yaml -p orders stop orders-postgres
+docker compose -f compose.yaml stop orders-postgres
 ```
 
 Останавливает контейнер базы. Если приложение запущено, сначала останови приложение, затем базу.
@@ -35,7 +35,7 @@ docker compose -f compose.yaml -p orders stop orders-postgres
 ## 2. Запустить только базу
 
 ```bash
-docker compose -f compose.yaml -p orders up -d orders-postgres
+docker compose -f compose.yaml up -d orders-postgres
 ```
 
 Запускает ранее остановленный контейнер базы. Приложение остаётся в текущем состоянии.
@@ -43,7 +43,7 @@ docker compose -f compose.yaml -p orders up -d orders-postgres
 ## 3. Остановить только приложение
 
 ```bash
-docker compose -f compose.yaml -p orders stop orders-container
+docker compose -f compose.yaml stop orders-container
 ```
 
 Останавливает контейнер приложения. База продолжает работать.
@@ -51,7 +51,7 @@ docker compose -f compose.yaml -p orders stop orders-container
 ## 4. Запустить только приложение
 
 ```bash
-docker compose -f compose.yaml -p orders up -d orders-container
+docker compose -f compose.yaml up -d orders-container
 ```
 
 Запускает ранее остановленный контейнер приложения. База должна быть запущена, иначе healthcheck приложения будет падать.
@@ -59,7 +59,7 @@ docker compose -f compose.yaml -p orders up -d orders-container
 ## 5. Остановить весь проект
 
 ```bash
-docker compose -f compose.yaml -p orders stop
+docker compose -f compose.yaml stop
 ```
 
 Останавливает приложение и базу. Контейнеры, логи и том `orders-postgres-data` сохраняются.
@@ -67,7 +67,7 @@ docker compose -f compose.yaml -p orders stop
 ## 6. Запустить весь проект
 
 ```bash
-docker compose -f compose.yaml -p orders up -d
+docker compose -f compose.yaml up -d
 ```
 
 Запускает контейнеры приложения и базы.
@@ -75,7 +75,7 @@ docker compose -f compose.yaml -p orders up -d
 ## Дополнительно
 
 - `start` запускает существующие остановленные контейнеры. Если контейнер удалён, используй `docker compose up -d <service>` или `docker compose up -d` для всего проекта.
-- `docker compose -f compose.yaml -p orders down` останавливает и удаляет контейнеры и сеть проекта; том `orders-postgres-data` сохраняется.
-- `docker compose -f compose.yaml -p orders down -v` удаляет том `orders-postgres-data` вместе с данными.
-- Проверка состояния: `docker compose -f compose.yaml -p orders ps` или `docker compose -f compose.yaml -p orders ps -a`.
-- Логи: `docker compose -f compose.yaml -p orders logs -f <service>`.
+- `docker compose -f compose.yaml down` останавливает и удаляет контейнеры и сеть проекта; том `orders-postgres-data` сохраняется.
+- `docker compose -f compose.yaml down -v` удаляет том `orders-postgres-data` вместе с данными.
+- Проверка состояния: `docker compose -f compose.yaml ps` или `docker compose -f compose.yaml ps -a`.
+- Логи: `docker compose -f compose.yaml logs -f <service>`.
