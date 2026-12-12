@@ -22,10 +22,8 @@ public class PaginationDemoTests : IClassFixture<OrdersApiFactory>
     [Theory]
     [InlineData(0)]
     [InlineData(100)]
-    [Trait("Category", "ProblemDemo")]
-    public async Task GetAll_WithPageSize_ReturnsPage(int count)
+    public async Task GetAll_ReturnsAllOrdersForOwner(int count)
     {
-        const int pageSize = 20;
         var ownerId = Guid.NewGuid();
 
         await using (var scope = _factory.Services.CreateAsyncScope())
@@ -46,23 +44,17 @@ public class PaginationDemoTests : IClassFixture<OrdersApiFactory>
 
         using var client = _factory.CreateAuthenticatedClient(ownerId);
 
-        var response = await client.GetAsync($"/orders?page=1&pageSize={pageSize}");
+        var response = await client.GetAsync("/orders/all");
         var json = await response.Content.ReadAsStringAsync();
 
         _output.WriteLine($"Seeded orders: {count}");
         _output.WriteLine($"Status: {(int)response.StatusCode}");
         _output.WriteLine($"Response bytes: {Encoding.UTF8.GetByteCount(json)}");
-        _output.WriteLine(json);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         using var document = JsonDocument.Parse(json);
-        var root = document.RootElement;
-
-        Assert.Equal(1, root.GetProperty("page").GetInt32());
-        Assert.Equal(pageSize, root.GetProperty("pageSize").GetInt32());
-
-        var items = root.GetProperty("items").EnumerateArray().ToList();
-        Assert.Equal(Math.Min(count, pageSize), items.Count);
+        var items = document.RootElement.EnumerateArray().ToList();
+        Assert.Equal(count, items.Count);
     }
 }
