@@ -126,6 +126,18 @@ public class OrdersEndpointsTests : IClassFixture<OrdersApiFactory>
     }
 
     [Fact]
+    public async Task GetAll_WhenCustomersClientFails_Returns200()
+    {
+        _factory.CustomersClient.Reset();
+        _factory.CustomersClient.Handler = (_, _) => throw new Orders.Infrastructure.Customers.Exceptions.CustomersUnavailableException("boom");
+
+        var response = await _client.GetAsync("/orders/all");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        _factory.CustomersClient.Reset();
+    }
+
+    [Fact]
     public async Task Create_WithEmptyName_Returns400_WithValidationProblem()
     {
         var response = await _client.PostAsJsonAsync("/orders", new { name = "", status = "new" });
